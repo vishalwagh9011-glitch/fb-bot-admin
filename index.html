@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Subscription Admin — Raj</title>
+  <style>
+    body { font-family: system-ui, Segoe UI, sans-serif; background:#0b0f19; color:#e6edf7; margin:0; padding:24px; }
+    .wrap { max-width:1040px; margin:auto; }
+    .card { background:#131a2a; border:1px solid #24304a; border-radius:12px; padding:16px; margin-bottom:16px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input, select, button { background:#0d1320; color:#e6edf7; border:1px solid #2b3956; border-radius:8px; padding:9px 12px; font-size:14px; }
+    button { cursor:pointer; font-weight:600; }
+    .btn-ok { background:#10b981; border:none; color:#fff; }
+    .btn-warn { background:#d97706; border:none; color:#fff; }
+    .btn-bad { background:#ef4444; border:none; color:#fff; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+    th, td { padding:10px; border-bottom:1px solid #24304a; text-align:left; }
+    .badge { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .active { background:#064e3b; color:#34d399; }
+    .expired { background:#451a03; color:#fbbf24; }
+    .terminated { background:#450a0a; color:#f87171; }
+    .muted { color:#8b9bb4; font-size:12px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>Subscription & Key Approval Admin</h2>
+  <p class="muted">Developer - Raj | WhatsApp: +918668496314 | Telegram: @Nextlevelbotz</p>
+
+  <div class="card">
+    <div class="row">
+      <input id="apiUrl" placeholder="https://your-worker.workers.dev" style="flex:2; min-width:260px;" />
+      <input id="adminSecret" type="password" placeholder="Admin Secret Token" style="flex:1; min-width:200px;" />
+      <button class="btn-ok" onclick="loadKeys()">Connect & Load</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Activate / Issue New Key</h3>
+    <div class="row">
+      <input id="userName" placeholder="Friend / Client Name" />
+      <input id="customKey" placeholder="Optional Custom Key" />
+      <select id="daysSelect" onchange="toggleCustomDays()">
+        <option value="7">7 Days</option>
+        <option value="15">15 Days</option>
+        <option value="30" selected>30 Days</option>
+        <option value="90">90 Days</option>
+        <option value="custom">Custom Days</option>
+      </select>
+      <input id="customDays" type="number" min="1" placeholder="Days" style="width:90px; display:none;" />
+      <button class="btn-ok" onclick="createKey()">Approve & Generate</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0;">Issued Keys</h3>
+      <input id="searchBox" placeholder="Search user / key..." oninput="renderTable()" />
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Key</th><th>User</th><th>Status</th><th>Device HWID</th><th>Expires</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let items = [];
+const cfg = () => ({
+  api: document.getElementById("apiUrl").value.trim().replace(/\/+$/, ""),
+  token: document.getElementById("adminSecret").value.trim()
+});
+function toggleCustomDays() {
+  const sel = document.getElementById("daysSelect").value;
+  document.getElementById("customDays").style.display = sel === "custom" ? "inline-block" : "none";
+}
+async function api(path, method="GET", body=null) {
+  const {api, token} = cfg();
+  const res = await fetch(api + path, {
+    method,
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+    body: body ? JSON.stringify(body) : null
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "API error");
+  return data;
+}
+async function loadKeys() {
+  try {
+    const data = await api("/admin/list");
+    items = data.items || [];
+    renderTable();
+  } catch (e) { alert(e.message); }
+}
+async function createKey() {
+  const user = document.getElementById("userName").value.trim();
+  const key = document.getElementById("customKey").value.trim();
+  const sel = document.getElementById("daysSelect").value;
+  const days = sel === "custom" ? Number(document.getElementById("customDays").value || 30) : Number(sel);
+  try {
+    const data = await api("/admin/create", "POST", { user, key, days });
+    alert("Generated Key: " + data.item.key);
+    loadKeys();
+  } catch (e) { alert(e.message); }
+}
+async function renewKey(key) {
+  const d = prompt("Kitne days extend / renew karna hai?", "30");
+  if (!d) return;
+  await api("/admin/renew", "POST", { key, days: Number(d) });
+  loadKeys();
+}
+async function toggleTerminate(key, current) {
+  await api("/admin/terminate", "POST", { key, terminated: !current });
+  loadKeys();
+}
+async function resetHwid(key) {
+  await api("/admin/reset-hwid", "POST", { key });
+  loadKeys();
+}
+function renderTable() {
+  const q = document.getElementById("searchBox").value.toLowerCase();
+  const now = Math.floor(Date.now() / 1000);
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = "";
+  items
+    .filter(x => !q || (x.key||"").toLowerCase().includes(q) || (x.user||"").toLowerCase().includes(q))
+    .forEach(x => {
+      const expired = now >= (x.expires_at || 0);
+      const st = x.terminated ? "terminated" : (expired ? "expired" : "active");
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><code>${x.key}</code></td>
+        <td>${x.user || "-"}</td>
+        <td><span class="badge ${st}">${st.toUpperCase()}</span></td>
+        <td><code>${x.hwid || "unbound"}</code></td>
+        <td>${new Date((x.expires_at||0)*1000).toLocaleString()}</td>
+        <td>
+          <button class="btn-ok" onclick="renewKey('${x.key}')">Renew</button>
+          <button class="btn-bad" onclick="toggleTerminate('${x.key}', ${!!x.terminated})">${x.terminated ? "Reactivate" : "Terminate"}</button>
+          <button class="btn-warn" onclick="resetHwid('${x.key}')">Reset HWID</button>
+        </td>`;
+      tb.appendChild(tr);
+    });
+}
+</script>
+</body>
+</html>
