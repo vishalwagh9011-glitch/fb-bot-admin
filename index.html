@@ -1,152 +1,360 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Subscription Admin — Raj</title>
+  <title>Subscription &amp; Key Approval</title>
   <style>
-    body { font-family: system-ui, Segoe UI, sans-serif; background:#0b0f19; color:#e6edf7; margin:0; padding:24px; }
-    .wrap { max-width:1040px; margin:auto; }
-    .card { background:#131a2a; border:1px solid #24304a; border-radius:12px; padding:16px; margin-bottom:16px; }
-    .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-    input, select, button { background:#0d1320; color:#e6edf7; border:1px solid #2b3956; border-radius:8px; padding:9px 12px; font-size:14px; }
-    button { cursor:pointer; font-weight:600; }
-    .btn-ok { background:#10b981; border:none; color:#fff; }
-    .btn-warn { background:#d97706; border:none; color:#fff; }
-    .btn-bad { background:#ef4444; border:none; color:#fff; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
-    th, td { padding:10px; border-bottom:1px solid #24304a; text-align:left; }
-    .badge { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
-    .active { background:#064e3b; color:#34d399; }
-    .expired { background:#451a03; color:#fbbf24; }
-    .terminated { background:#450a0a; color:#f87171; }
-    .muted { color:#8b9bb4; font-size:12px; }
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #24304a;
+      --input: #0d1320;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --green: #10b981;
+      --green-hover: #059669;
+      --red: #ef4444;
+      --amber: #d97706;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--sky); }
+    .url-input { flex: 1 1 340px; }
+    .secret-input { flex: 1 1 260px; }
+    .name-input { flex: 1 1 220px; }
+    .key-input { flex: 1 1 220px; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--green);
+    }
+    button:hover { background: var(--green-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-amber { background: var(--amber); }
+    .btn-red { background: var(--red); }
+    .btn-sky { background: #0284c7; }
+    .status-line {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--sky);
+      min-height: 18px;
+    }
+    .err-line { color: #fca5a5; }
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .mono { font-family: Consolas, monospace; font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-active { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .badge-terminated { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .actions button { padding: 6px 10px; font-size: 12px; }
+    .key-banner {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <h2>Subscription & Key Approval Admin</h2>
-  <p class="muted">Developer - Raj | WhatsApp: +918668496314 | Telegram: @Nextlevelbotz</p>
+  <div class="wrap">
+    <h1>Subscription &amp; Key Approval</h1>
+    <div class="sub">Developer - Raj | WhatsApp: +918668496314</div>
 
-  <div class="card">
-    <div class="row">
-      <input id="apiUrl" placeholder="https://your-worker.workers.dev" style="flex:2; min-width:260px;" />
-      <input id="adminSecret" type="password" placeholder="Admin Secret Token" style="flex:1; min-width:200px;" />
-      <button class="btn-ok" onclick="loadKeys()">Connect & Load</button>
+    <div class="card">
+      <div class="row">
+        <input id="workerUrl" class="url-input" type="text" placeholder="https://fb-bot-license.hyperadsolution.workers.dev" />
+        <input id="adminSecret" class="secret-input" type="password" placeholder="ADMIN_SECRET" />
+        <button id="connectBtn" type="button">Connect &amp; Load</button>
+      </div>
+      <div id="connStatus" class="status-line"></div>
+    </div>
+
+    <div class="card">
+      <h2>Activate / Issue New Key</h2>
+      <div class="row">
+        <input id="clientName" class="name-input" type="text" placeholder="Friend / Client Name" />
+        <input id="customKey" class="key-input" type="text" placeholder="Optional Custom Key" />
+        <select id="daysSelect">
+          <option value="7">7 Days</option>
+          <option value="15">15 Days</option>
+          <option value="30" selected>30 Days</option>
+          <option value="90">90 Days</option>
+          <option value="365">365 Days</option>
+        </select>
+        <button id="createBtn" type="button">Approve &amp; Generate</button>
+      </div>
+      <div id="keyBanner" class="key-banner"></div>
+    </div>
+
+    <div class="card">
+      <div class="table-head">
+        <h2 style="margin:0;">Issued Keys</h2>
+        <input id="searchBox" type="text" placeholder="Search user / key..." />
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>User</th>
+              <th>Status</th>
+              <th>Device HWID</th>
+              <th>Expires</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="keysBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <div class="card">
-    <h3>Activate / Issue New Key</h3>
-    <div class="row">
-      <input id="userName" placeholder="Friend / Client Name" />
-      <input id="customKey" placeholder="Optional Custom Key" />
-      <select id="daysSelect" onchange="toggleCustomDays()">
-        <option value="7">7 Days</option>
-        <option value="15">15 Days</option>
-        <option value="30" selected>30 Days</option>
-        <option value="90">90 Days</option>
-        <option value="custom">Custom Days</option>
-      </select>
-      <input id="customDays" type="number" min="1" placeholder="Days" style="width:90px; display:none;" />
-      <button class="btn-ok" onclick="createKey()">Approve & Generate</button>
-    </div>
-  </div>
+  <script>
+    const DEFAULT_URL = "https://fb-bot-license.hyperadsolution.workers.dev";
+    const urlEl = document.getElementById("workerUrl");
+    const secretEl = document.getElementById("adminSecret");
+    const statusEl = document.getElementById("connStatus");
+    const keysBody = document.getElementById("keysBody");
+    const searchBox = document.getElementById("searchBox");
+    const keyBanner = document.getElementById("keyBanner");
 
-  <div class="card">
-    <div class="row" style="justify-content:space-between;">
-      <h3 style="margin:0;">Issued Keys</h3>
-      <input id="searchBox" placeholder="Search user / key..." oninput="renderTable()" />
-    </div>
-    <table>
-      <thead>
-        <tr>
-          <th>Key</th><th>User</th><th>Status</th><th>Device HWID</th><th>Expires</th><th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
-  </div>
-</div>
+    let allLicenses = [];
 
-<script>
-let items = [];
-const cfg = () => ({
-  api: document.getElementById("apiUrl").value.trim().replace(/\/+$/, ""),
-  token: document.getElementById("adminSecret").value.trim()
-});
-function toggleCustomDays() {
-  const sel = document.getElementById("daysSelect").value;
-  document.getElementById("customDays").style.display = sel === "custom" ? "inline-block" : "none";
-}
-async function api(path, method="GET", body=null) {
-  const {api, token} = cfg();
-  const res = await fetch(api + path, {
-    method,
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-    body: body ? JSON.stringify(body) : null
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "API error");
-  return data;
-}
-async function loadKeys() {
-  try {
-    const data = await api("/admin/list");
-    items = data.items || [];
-    renderTable();
-  } catch (e) { alert(e.message); }
-}
-async function createKey() {
-  const user = document.getElementById("userName").value.trim();
-  const key = document.getElementById("customKey").value.trim();
-  const sel = document.getElementById("daysSelect").value;
-  const days = sel === "custom" ? Number(document.getElementById("customDays").value || 30) : Number(sel);
-  try {
-    const data = await api("/admin/create", "POST", { user, key, days });
-    alert("Generated Key: " + data.item.key);
-    loadKeys();
-  } catch (e) { alert(e.message); }
-}
-async function renewKey(key) {
-  const d = prompt("Kitne days extend / renew karna hai?", "30");
-  if (!d) return;
-  await api("/admin/renew", "POST", { key, days: Number(d) });
-  loadKeys();
-}
-async function toggleTerminate(key, current) {
-  await api("/admin/terminate", "POST", { key, terminated: !current });
-  loadKeys();
-}
-async function resetHwid(key) {
-  await api("/admin/reset-hwid", "POST", { key });
-  loadKeys();
-}
-function renderTable() {
-  const q = document.getElementById("searchBox").value.toLowerCase();
-  const now = Math.floor(Date.now() / 1000);
-  const tb = document.getElementById("tbody");
-  tb.innerHTML = "";
-  items
-    .filter(x => !q || (x.key||"").toLowerCase().includes(q) || (x.user||"").toLowerCase().includes(q))
-    .forEach(x => {
-      const expired = now >= (x.expires_at || 0);
-      const st = x.terminated ? "terminated" : (expired ? "expired" : "active");
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><code>${x.key}</code></td>
-        <td>${x.user || "-"}</td>
-        <td><span class="badge ${st}">${st.toUpperCase()}</span></td>
-        <td><code>${x.hwid || "unbound"}</code></td>
-        <td>${new Date((x.expires_at||0)*1000).toLocaleString()}</td>
-        <td>
-          <button class="btn-ok" onclick="renewKey('${x.key}')">Renew</button>
-          <button class="btn-bad" onclick="toggleTerminate('${x.key}', ${!!x.terminated})">${x.terminated ? "Reactivate" : "Terminate"}</button>
-          <button class="btn-warn" onclick="resetHwid('${x.key}')">Reset HWID</button>
-        </td>`;
-      tb.appendChild(tr);
+    urlEl.value = localStorage.getItem("lic_worker_url") || DEFAULT_URL;
+    secretEl.value = localStorage.getItem("lic_admin_secret") || "";
+
+    function getBaseUrl() {
+      return (urlEl.value || DEFAULT_URL).trim().replace(/\/+$/, "");
+    }
+
+    function getSecret() {
+      return (secretEl.value || "").trim();
+    }
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg;
+      statusEl.className = isError ? "status-line err-line" : "status-line";
+    }
+
+    async function apiRequest(path, method = "GET", body = null) {
+      const base = getBaseUrl();
+      const secret = getSecret();
+      if (!secret) throw new Error("ADMIN_SECRET required.");
+
+      const opts = {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${secret}`,
+        },
+      };
+      if (body !== null) opts.body = JSON.stringify(body);
+
+      const res = await fetch(`${base}${path}`, opts);
+      const text = await res.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error(`Invalid JSON from server (HTTP ${res.status}): ${text.slice(0, 140)}`);
+      }
+      if (!res.ok) {
+        throw new Error(data.error || data.message || `Request failed (HTTP ${res.status})`);
+      }
+      return data;
+    }
+
+    function formatExpiry(ts) {
+      const n = Number(ts || 0);
+      if (!n) return "Never";
+      return new Date(n * 1000).toLocaleString();
+    }
+
+    function renderTable() {
+      const q = (searchBox.value || "").trim().toLowerCase();
+      const rows = allLicenses.filter((item) => {
+        if (!q) return true;
+        const k = String(item.key || "").toLowerCase();
+        const u = String(item.client_name || item.name || "").toLowerCase();
+        const h = String(item.hwid || "").toLowerCase();
+        return k.includes(q) || u.includes(q) || h.includes(q);
+      });
+
+      if (!rows.length) {
+        keysBody.innerHTML = `<tr><td colspan="6" style="color:var(--muted);">No keys found.</td></tr>`;
+        return;
+      }
+
+      keysBody.innerHTML = rows.map((item) => {
+        const key = String(item.key || "");
+        const user = String(item.client_name || item.name || "—");
+        const st = String(item.status || "active").toLowerCase();
+        const hwid = String(item.hwid || "unbound");
+        const badgeClass = st === "terminated" ? "badge-terminated" : "badge-active";
+        const toggleBtn = st === "terminated"
+          ? `<button class="btn-sky" type="button" data-act="reactivate" data-key="${key}">Reactivate</button>`
+          : `<button class="btn-red" type="button" data-act="terminate" data-key="${key}">Terminate</button>`;
+
+        return `
+          <tr>
+            <td class="mono">${key}</td>
+            <td>${user}</td>
+            <td><span class="badge ${badgeClass}">${st}</span></td>
+            <td class="mono">${hwid}</td>
+            <td>${formatExpiry(item.expires_at)}</td>
+            <td>
+              <div class="actions">
+                <button type="button" data-act="renew" data-key="${key}">Renew</button>
+                ${toggleBtn}
+                <button class="btn-amber" type="button" data-act="reset" data-key="${key}">Reset HWID</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadKeys() {
+      localStorage.setItem("lic_worker_url", getBaseUrl());
+      localStorage.setItem("lic_admin_secret", getSecret());
+      setStatus("Loading keys...");
+      const data = await apiRequest("/admin/list", "GET");
+      const list = data.licenses || data.records || data.items || [];
+      allLicenses = Array.isArray(list) ? list : [];
+      renderTable();
+      setStatus(`Connected. Loaded ${allLicenses.length} key(s).`);
+    }
+
+    async function createKey() {
+      const clientName = document.getElementById("clientName").value.trim();
+      const customKey = document.getElementById("customKey").value.trim().toUpperCase();
+      const days = Number(document.getElementById("daysSelect").value || 7);
+
+      const createBtn = document.getElementById("createBtn");
+      createBtn.disabled = true;
+      try {
+        const data = await apiRequest("/admin/create", "POST", {
+          client_name: clientName,
+          custom_key: customKey,
+          days,
+        });
+        const rec = data.license || data.record || data.data || data || {};
+        const key = String(rec.key || data.key || customKey || "");
+        if (!key) {
+          throw new Error("Key created, but response did not include 'key'.");
+        }
+
+        keyBanner.style.display = "block";
+        keyBanner.innerHTML = `Generated Key: <strong class="mono">${key}</strong> (User: ${rec.client_name || clientName || "—"}, Expires: ${formatExpiry(rec.expires_at)})`;
+        document.getElementById("customKey").value = "";
+        await loadKeys();
+      } catch (err) {
+        alert(err.message || String(err));
+        setStatus(err.message || String(err), true);
+      } finally {
+        createBtn.disabled = false;
+      }
+    }
+
+    keysBody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      const act = btn.getAttribute("data-act");
+      const key = btn.getAttribute("data-key");
+      if (!key) return;
+
+      try {
+        if (act === "renew") {
+          const days = Number(document.getElementById("daysSelect").value || 7);
+          await apiRequest("/admin/renew", "POST", { key, days });
+        } else if (act === "terminate") {
+          await apiRequest("/admin/terminate", "POST", { key });
+        } else if (act === "reactivate") {
+          await apiRequest("/admin/reactivate", "POST", { key });
+        } else if (act === "reset") {
+          await apiRequest("/admin/reset-hwid", "POST", { key });
+        }
+        await loadKeys();
+      } catch (err) {
+        alert(err.message || String(err));
+        setStatus(err.message || String(err), true);
+      }
     });
-}
-</script>
+
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      try {
+        await loadKeys();
+      } catch (err) {
+        alert(err.message || String(err));
+        setStatus(err.message || String(err), true);
+      }
+    });
+
+    document.getElementById("createBtn").addEventListener("click", createKey);
+    searchBox.addEventListener("input", renderTable);
+
+    if (getSecret()) {
+      loadKeys().catch((err) => setStatus(err.message || String(err), true));
+    }
+  </script>
 </body>
 </html>
